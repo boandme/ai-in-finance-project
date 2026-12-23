@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { ExceedChart } from "@/components/ExceedChart";
 
@@ -30,7 +31,7 @@ export default function Estimator() {
   const run = async (prof = p) => {
     setErr(null);
     try {
-      const r = await fetch("/api/estimate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ profile: prof, savings, oopMax }) });
+      const r = await apiFetch("/api/estimate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ profile: prof, savings, oopMax }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setEst(j);
@@ -40,7 +41,7 @@ export default function Estimator() {
 
   const runHouse = async (list = members) => {
     if (!list.length) { setHouse(null); return; }
-    const r = await fetch("/api/household", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ members: list, savings }) });
+    const r = await apiFetch("/api/household", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ members: list, savings }) });
     const j = await r.json();
     if (r.ok) setHouse(j); else setErr(j.error);
   };

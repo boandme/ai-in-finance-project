@@ -1,5 +1,7 @@
 # Cushion
 
+**Live site: https://boandme.github.io/ai-in-finance-project/**
+
 How much should you set aside for medical bills? Cushion estimates the distribution of a person's yearly
 out-of-pocket health spending from a few non-identifying answers, using a machine-learning model trained on the
 US Medical Expenditure Panel Survey (MEPS), and turns it into a savings cushion (the amount that covered 50%, 75%,
@@ -15,7 +17,7 @@ npm run dev        # http://localhost:3000
 npm test           # 9 tests, including a check that the web model routes 300 real records exactly like scikit-learn
 ```
 
-Requires Node 20+. No API keys, no environment variables; deploys to Vercel as is.
+Requires Node 20+. No API keys, no environment variables; hosted on GitHub Pages, where the API handlers (`route.api.ts`) run in the browser.
 
 ## Retrain the model (optional)
 
@@ -32,7 +34,7 @@ selection on 2021→2022, final test 2021–2022→2023, baselines, bootstrap, c
 
 - `scripts/train.py`: data loading, features, baselines, model selection, out-of-time test, export
 - `lib/model.ts`: tree routing, plain-language rules, distribution functions, household simulation
-- `app/api/estimate`, `app/api/household`: server-side predictions
+- `app/api/estimate`, `app/api/household`: predictions
 - `data/sample_meps_2023.csv`: 300 sample records (inputs, outcome, weight, assigned leaf) from the 2023 public-use file
 
 ## Results (test year 2023, never used for any choice)

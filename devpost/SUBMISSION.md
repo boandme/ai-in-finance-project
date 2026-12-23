@@ -40,7 +40,7 @@ Individuals and families deciding how much to keep in an emergency fund, HSA or 
 - **A tree over a stronger black box.** Gradient boosting was about 1% better on loss but less well calibrated at the 90th percentile, and it can't give one coherent distribution or say why. For a money decision, I chose calibration and an explanation over that last 1%, and I report the gap.
 - **Only answers people know before the year starts.** No spending or utilisation variables are inputs, so nothing leaks from the outcome.
 - **Out-of-time evaluation, no look-ahead.** Settings are chosen on 2021→2022. The final test trains on 2021–2022 and scores once on 2023. The deployed model is refit on 2022–2023 with the same settings.
-- **Server-side model.** The tree runs in Next.js API routes (`/api/estimate`, `/api/household`). Inputs are validated and clamped, and nothing is stored.
+- **Model in the browser.** The tree runs in two API handlers (`/api/estimate`, `/api/household`). The live site is a static build on GitHub Pages that runs the API handlers in the browser, so answers never leave the device. Inputs are validated and clamped, and nothing is stored.
 - **Plain language.** "9 in 10 people like you spent less than…" instead of "P90". Every chart has a table beside it.
 - **Original logo:** a stitched pillow (the cushion) with a health cross, drawn as SVG.
 
@@ -102,8 +102,8 @@ I learned how much risk an average hides, and that a slightly less accurate mode
 - Libraries: scikit-learn, pandas, NumPy, pyreadstat, Next.js, React, Tailwind CSS, Vitest, Playwright.
 
 # Built with
-Python, scikit-learn, pandas, NumPy, pyreadstat, Next.js, React, TypeScript, Tailwind CSS, SVG, Vitest, Playwright, Vercel, MEPS
+Python, scikit-learn, pandas, NumPy, pyreadstat, Next.js, React, TypeScript, Tailwind CSS, SVG, Vitest, Playwright, GitHub Pages, MEPS
 
 # Links
 - GitHub: https://github.com/boandme/ai-in-finance-project
-- Website: PENDING_DEPLOY
+- Website: https://boandme.github.io/ai-in-finance-project/
