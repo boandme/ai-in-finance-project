@@ -154,12 +154,29 @@ def main(folder):
     # 2. final test: train 2021+2022, test 2023 (never used before this point)
     trf = pd.concat([data[2021], data[2022]], ignore_index=True)
     te = data[2023]
-    out["test"] = {"train": [2021, 2022], "test": 2023, "nTest": len(te), "models": {
-        "Everyone the same (unconditional quantiles)": evaluate(m_unconditional(trf), te),
-        "Age band x coverage table": evaluate(m_cells(trf), te),
-        "Cushion model (distribution tree)": evaluate(m_tree(trf, best["depth"], best["leaf"]), te),
-        "Gradient boosting, one model per quantile (benchmark)": evaluate(m_gbm(trf), te),
-    }}
+    preds = {"Everyone the same (unconditional quantiles)": m_unconditional(trf), "Age band x coverage table": m_cells(trf),
+             "Cushion model (distribution tree)": m_tree(trf, best["depth"], best["leaf"]),
+             "Gradient boosting, one model per quantile (benchmark)": m_gbm(trf)}
+    out["test"] = {"train": [2021, 2022], "test": 2023, "nTest": len(te), "models": {k: evaluate(f, te) for k, f in preds.items()}}
+    # paired bootstrap of the improvement in 90th-percentile pinball loss (resampling people in the test year)
+    Q = {k: f(te)[:, LEVELS.index(0.9)] for k, f in preds.items()}
+    y, w = te.oop.values, te.w.values
+    def pl(q, idx):
+        d = y[idx] - q[idx]
+        return np.sum(w[idx] * np.maximum(0.9 * d, -0.1 * d)) / np.sum(w[idx])
+    rng = np.random.default_rng(0)
+    tree = "Cushion model (distribution tree)"
+    boot = {}
+    for other in ["Everyone the same (unconditional quantiles)", "Age band x coverage table", "Gradient boosting, one model per quantile (benchmark)"]:
+        diffs = []
+        for _ in range(500):
+            idx = rng.integers(0, len(y), len(y))
+            diffs.append((pl(Q[tree], idx) - pl(Q[other], idx)) / pl(Q[other], idx) * 100)
+        boot[other] = {"meanPct": round(float(np.mean(diffs)), 2), "lo": round(float(np.percentile(diffs, 2.5)), 2), "hi": round(float(np.percentile(diffs, 97.5)), 2)}
+    out["bootstrapP90"] = boot
+    qt = Q[tree]
+    out["cushionSpread"] = {"p10": float(wquantile(qt, w, [0.1])[0]), "p50": float(wquantile(qt, w, [0.5])[0]), "p90": float(wquantile(qt, w, [0.9])[0])}
+    print("bootstrap", boot, "spread", out["cushionSpread"])
     # calibration of the tree on 2023 across all levels
     Qt = m_tree(trf, best["depth"], best["leaf"])(te)
     out["calibration"] = [{"level": l, "observed": round(coverage(te.oop.values, Qt[:, i], te.w.values), 4)} for i, l in enumerate(LEVELS)]
@@ -189,12 +206,14 @@ def main(folder):
     imp = dict(sorted(zip(FEATURES, t.feature_importances_), key=lambda x: -x[1]))
     model = {"trainedOn": [2022, 2023], "levels": LEVELS, "features": FEATURES, "conditions": COND_NAMES, "depth": best["depth"],
              "minLeafShare": best["leaf"], "nodes": nodes, "nLeaves": len(leaves), "importance": {k: round(float(v), 4) for k, v in imp.items()},
-             "population": {"p50": float(wquantile(dep.oop, dep.w, [0.5])[0]), "p90": float(wquantile(dep.oop, dep.w, [0.9])[0]), "mean": float(np.average(dep.oop, weights=dep.w))}}
+             "population": {"q": [round(float(x), 2) for x in wquantile(dep.oop, dep.w, LEVELS)], "pzero": round(float(dep.w[dep.oop <= 0].sum() / dep.w.sum()), 4), "p50": float(wquantile(dep.oop, dep.w, [0.5])[0]), "p90": float(wquantile(dep.oop, dep.w, [0.9])[0]), "mean": float(np.average(dep.oop, weights=dep.w))}}
     os.makedirs("model", exist_ok=True)
     json.dump(model, open("model/cushion-tree.json", "w"), separators=(",", ":"))
     json.dump(out, open("model/evaluation.json", "w"), indent=1)
     # sample data for the repository: 300 random 2023 records, features and outcome only (MEPS public use file)
-    te.sample(300, random_state=1)[["year"] + FEATURES + ["oop", "w"]].to_csv("data/sample_meps_2023.csv", index=False)
+    smp = te.sample(300, random_state=1)[["year"] + FEATURES + ["oop", "w"]].copy()
+    smp["leaf_deployed"] = t.apply(smp[FEATURES])
+    smp.to_csv("data/sample_meps_2023.csv", index=False)
     print("leaves", len(leaves), "importance", list(imp.items())[:6])
 
 if __name__ == "__main__":

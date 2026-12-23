@@ -5,7 +5,7 @@ Medical bills are the surprise expense people plan for worst. In KFF's 2022 Heal
 adults had current debt from medical or dental bills. In the Federal Reserve's survey for 2025, 63% of adults said
 they would cover a $400 emergency expense with cash or its equivalent. Standard advice ("keep 3–6 months of
 expenses", "keep your deductible in savings") ignores how unequal health spending is: in MEPS 2023 the median person
-paid about $160 out of pocket for care while the 90th percentile paid about $2,400 and the mean was $1,001.
+paid $174 out of pocket for care while the 90th percentile paid $2,443 and the mean was $1,001.
 Most people hear one number, when what they need is a distribution for people like them.
 
 ## Who it helps

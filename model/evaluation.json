@@ -205,6 +205,28 @@
    }
   }
  },
+ "bootstrapP90": {
+  "Everyone the same (unconditional quantiles)": {
+   "meanPct": -10.32,
+   "lo": -11.7,
+   "hi": -8.92
+  },
+  "Age band x coverage table": {
+   "meanPct": -3.55,
+   "lo": -4.5,
+   "hi": -2.63
+  },
+  "Gradient boosting, one model per quantile (benchmark)": {
+   "meanPct": 1.35,
+   "lo": 0.57,
+   "hi": 2.06
+  }
+ },
+ "cushionSpread": {
+  "p10": 303.0,
+  "p50": 2017.0,
+  "p90": 4218.0
+ },
  "calibration": [
   {
    "level": 0.05,

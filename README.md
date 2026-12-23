@@ -1,2 +1,54 @@
-# ai-in-finance-project
-AI in Finance project
+# Cushion
+
+How much should you set aside for medical bills? Cushion estimates the distribution of a person's yearly
+out-of-pocket health spending from a few non-identifying answers, using a machine-learning model trained on the
+US Medical Expenditure Panel Survey (MEPS), and turns it into a savings cushion (the amount that covered 50%, 75%,
+90% or 95% of people like them), the chance a given savings amount falls short, and a household total.
+
+Educational estimate, not financial or medical advice.
+
+## Run it (3 commands)
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # 9 tests, including a check that the web model routes 300 real records exactly like scikit-learn
+```
+
+Requires Node 20+. No API keys, no environment variables; deploys to Vercel as is.
+
+## Retrain the model (optional)
+
+```bash
+pip install pandas numpy scikit-learn pyreadstat
+# download h233dta.zip (2021), h243dta.zip (2022), h251dta.zip (2023) from https://meps.ahrq.gov and unzip into ./meps
+python3 scripts/train.py ./meps
+```
+
+Writes `model/cushion-tree.json` (the deployed tree, refit on 2022–2023) and `model/evaluation.json` (model
+selection on 2021→2022, final test 2021–2022→2023, baselines, bootstrap, calibration, subgroups).
+
+## What's where
+
+- `scripts/train.py`: data loading, features, baselines, model selection, out-of-time test, export
+- `lib/model.ts`: tree routing, plain-language rules, distribution functions, household simulation
+- `app/api/estimate`, `app/api/household`: server-side predictions
+- `data/sample_meps_2023.csv`: 300 sample records (inputs, outcome, weight, assigned leaf) from the 2023 public-use file
+
+## Results (test year 2023, never used for any choice)
+
+| Model | 90th percentile pinball loss | coverage at 90th |
+|---|---|---|
+| Everyone the same | 557.7 | 88.9% |
+| Age band x coverage table | 518.9 | 88.6% |
+| **Cushion (distribution tree)** | **500.3** | **88.6%** |
+| Gradient boosting per quantile (benchmark) | 493.7 | 87.8% |
+
+Paired bootstrap: the tree's 90th-percentile loss is 10.3% lower than the unconditional baseline (95% interval 8.9–11.7%)
+and 3.6% lower than the lookup table (2.6–4.5%); it is 1.4% higher than gradient boosting (0.6–2.1%), which is
+less well calibrated and can't explain itself. Full details on the "How well it works" page.
+
+## Data and licences
+
+- AHRQ MEPS public-use files (US government work). Users must not attempt to identify individuals.
+- Code: MIT licence.
