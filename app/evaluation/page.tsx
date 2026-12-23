@@ -33,8 +33,8 @@ export default function Evaluation() {
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {Object.entries(ev.bootstrapP90).map(([k, b]) => (
             <div key={k} className="rounded-xl bg-paper p-4">
-              <p className="text-2xl font-bold tabular text-brand-dark">{b.meanPct > 0 ? "+" : ""}{b.meanPct}%</p>
-              <p className="text-sm text-muted">90th-percentile loss of the Cushion model vs <strong className="text-ink">{k.split(" (")[0]}</strong> (95% interval {b.lo}% to {b.hi}%, paired bootstrap, 500 resamples)</p>
+              <p className="text-2xl font-bold tabular text-brand-dark">{b.meanPct > 0 ? "+" : "−"}{Math.abs(b.meanPct).toFixed(1)}%</p>
+              <p className="text-sm text-muted">90th-percentile loss of the Cushion model vs <strong className="text-ink">{k.split(" (")[0]}</strong> (95% interval {b.lo.toFixed(1)}% to {b.hi.toFixed(1)}%, paired bootstrap, 500 resamples)</p>
             </div>
           ))}
         </div>

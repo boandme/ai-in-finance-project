@@ -45,7 +45,7 @@ export default function Estimator() {
     if (r.ok) setHouse(j); else setErr(j.error);
   };
   const addMember = () => {
-    const label = `${p.age}-year-old, ${p.coverage === "public" ? "Medicaid/public" : p.coverage}${p.conditions.length ? `, ${p.conditions.length} condition${p.conditions.length > 1 ? "s" : ""}` : ""}`;
+    const label = `${p.age}-year-old, ${{ public: "Medicaid/public", private: "private plan", medicare: "Medicare", uninsured: "uninsured" }[p.coverage]}${p.conditions.length ? `, ${p.conditions.length} condition${p.conditions.length > 1 ? "s" : ""}` : ""}`;
     const list = [...members, { ...p, label }].slice(0, 8);
     setMembers(list); void runHouse(list);
   };

@@ -44,7 +44,7 @@ export default function Home() {
               );
             })}
           </ul>
-          <p className="mt-4 text-xs text-muted">Out-of-pocket payments for care and prescriptions, 2022–2023 survey dollars. Premiums not included.</p>
+          <p className="mt-4 text-xs text-muted">Out-of-pocket payments for care and prescriptions, 2022–2023 survey dollars. Premiums not included. People uninsured all year used little care in the survey, so their recorded spending is low; that doesn&apos;t make going without coverage cheap when something serious happens.</p>
         </div>
       </section>
 
