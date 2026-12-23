@@ -16,6 +16,7 @@ Cushion asks a few non-identifying questions: age, sex, region, household income
 
 - **The cushion that would have covered 50%, 75%, 90% and 95% of people like you** for a year of out-of-pocket health costs, plus the average and the share who paid nothing.
 - **A curve of the chance of spending more than each amount**, against everyone in the survey, with your savings and the 90% cushion marked.
+- **How sure the 9-in-10 amount is**: a 95% bootstrap interval that reflects how many survey respondents are in your group.
 - **The chance your savings fall short**: "With $1,000 set aside, about 42% of people like you would have needed more than that in a year."
 - **Who "people like you" are**: the rules that placed you in your group, in plain words ("not Medicaid or other public coverage", "2 of the listed conditions", "income 200–400% of the poverty line"), and how big the group is.
 - **Your plan's out-of-pocket maximum**, if you enter it, with an explanation of what it does and doesn't cap.
@@ -54,13 +55,14 @@ Test period: calendar year 2023 (18,463 people, survey-weighted). Training: 2021
 | Gradient boosting per quantile | 446 · 50.9% | 556 · 72.4% | 494 · 87.8% | 400 · 93.5% |
 
 - Paired bootstrap (500 resamples of 2023 people), 90th-percentile loss: **10.3% lower than the unconditional baseline** (95% interval 8.9% to 11.7%) and **3.6% lower than the lookup table** (2.6% to 4.5%); 1.4% higher than gradient boosting (0.6% to 2.1%).
-- Calibration: stated 90% cushions covered 88.6% of people in 2023; 95% covered 94.1%. The shortfall matches cost growth: average out-of-pocket spending rose from $921 in 2022 to $1,001 in 2023.
+- Calibration: stated 90% cushions covered 88.6% of people in 2023; 95% covered 94.1%. Average out-of-pocket spending rose 8.7% from 2022 to 2023. Restating the training years in 2023 prices with the CPI for medical care (which rose only 0.5%) moved 90th-percentile coverage just to 88.9%, so prices explain little of the drift.
 - By group, 90% cushions covered between 87.0% (under 18) and 90.6% (uninsured) of people.
 - The cushion really does differ by person: the 9-in-10 cushion ranges from $303 (10th percentile of people) through $2,017 (median) to $4,218 (90th percentile).
 
 ## Limitations and risks
 - **Groups, not individuals.** The model describes what people with the same answers spent. It can't know planned care, plan design or local prices.
-- **Past dollars.** The deployed model uses 2022–2023 spending without inflation adjustment; the test year showed about one percentage point of under-coverage from cost growth.
+- **Drift.** The deployed model uses 2022–2023 spending. In the test year, cushions built on earlier years covered about one percentage point fewer people than stated, and a medical price index didn't fix it, so expect some drift in later years.
+- **Small groups.** Each estimate shows a 95% bootstrap interval for the 9-in-10 amount, which is wide for small groups.
 - **What's counted.** Out-of-pocket payments for care and prescriptions in MEPS. Premiums, over-the-counter purchases and non-medical costs of illness (lost wages, travel) are not included.
 - **Rare catastrophic years.** Above the 99th percentile the tail is extrapolated and may understate the worst cases.
 - **Survey data.** Conditions are self-reported diagnoses; small groups carry more uncertainty than a single number suggests.
@@ -74,7 +76,7 @@ Python (pandas, NumPy, scikit-learn, pyreadstat) reads the MEPS Stata files, bui
 ## Challenges we ran into
 - **A spike at zero.** Many people spend nothing in a year, so the lower percentiles are all $0 and a naive calibration plot looks broken below the median. I store the share paying nothing separately and evaluate calibration from the median up.
 - **Being honest about the benchmark.** My first instinct was to show only the baselines the tree beats. Gradient boosting is slightly better on loss, so it's in the table, with the reason I still chose the tree.
-- **Dollar drift.** Training on older years means a newer year runs a little hotter. I measured it on the test year and wrote it into the "check before you rely" list instead of hiding it.
+- **Dollar drift.** Training on older years means a newer year runs a little hotter. I measured it on the test year, tried correcting it with the medical CPI (it barely helped), and wrote it into the "check before you rely" list instead of hiding it.
 - **Keeping two languages in sync.** The tree is trained in Python and served in TypeScript. The cross-language test caught nothing wrong, but it's the reason I trust it.
 
 ## Accomplishments that we're proud of
@@ -86,7 +88,7 @@ Python (pandas, NumPy, scikit-learn, pyreadstat) reads the MEPS Stata files, bui
 I learned how much risk an average hides, and that a slightly less accurate model can be the better product when it's calibrated and can explain itself. I also learned to work with survey weights: every percentile, loss and coverage figure here is weighted, so the numbers describe the US population rather than just the people who happened to be surveyed.
 
 ## What's next
-- Adjust for medical price growth using official price indexes, and test whether that removes the one-point under-coverage.
+- Model the year-to-year drift directly (for example, weighting recent years more) since a price index doesn't capture it.
 - Add premiums and plan design (deductible, coinsurance) so the estimate can compare plans.
 - Model households directly from MEPS family records instead of assuming independence.
 - Show uncertainty bands for small groups.
@@ -95,6 +97,7 @@ I learned how much risk an average hides, and that a slightly less accurate mode
 - Agency for Healthcare Research and Quality. Medical Expenditure Panel Survey, Household Component full-year consolidated files 2021 (HC-233), 2022 (HC-243), 2023 (HC-251). https://meps.ahrq.gov/mepsweb/data_stats/download_data_files_detail.jsp?cboPufNumber=HC-251
 - KFF Health Care Debt Survey (2022). https://www.kff.org/health-costs/kff-health-care-debt-survey/
 - Board of Governors of the Federal Reserve System. Economic Well-Being of U.S. Households in 2025. https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-executive-summary.htm
+- U.S. Bureau of Labor Statistics, CPI for All Urban Consumers: Medical Care (CPIMEDSL), via FRED. https://fred.stlouisfed.org/series/CPIMEDSL
 - HHS 2026 Poverty Guidelines, 91 FR 1797. https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm
 - Libraries: scikit-learn, pandas, NumPy, pyreadstat, Next.js, React, Tailwind CSS, Vitest, Playwright.
 

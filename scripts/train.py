@@ -96,9 +96,12 @@ def fit_tree(tr, depth, leaf):
     t.fit(tr[FEATURES], np.log1p(tr.oop), sample_weight=tr.w)
     ids = t.apply(tr[FEATURES])
     leaves = {}
+    rng_leaf = np.random.default_rng(1)
     for lid in np.unique(ids):
         m = ids == lid
-        leaves[int(lid)] = {"q": wquantile(tr.oop[m], tr.w[m], LEVELS), "n": int(m.sum()), "wsum": float(tr.w[m].sum()),
+        yy, ww = tr.oop.values[m], tr.w.values[m]
+        bs = [wquantile(yy[k], ww[k], [0.9])[0] for k in (rng_leaf.integers(0, len(yy), len(yy)) for _ in range(200))]
+        leaves[int(lid)] = {"p90lo": float(np.percentile(bs, 2.5)), "p90hi": float(np.percentile(bs, 97.5)),"q": wquantile(tr.oop[m], tr.w[m], LEVELS), "n": int(m.sum()), "wsum": float(tr.w[m].sum()),
                             "pzero": float(tr.w[m][tr.oop[m] <= 0].sum() / tr.w[m].sum()), "mean": float(np.average(tr.oop[m], weights=tr.w[m]))}
     return t, leaves
 
@@ -174,6 +177,15 @@ def main(folder):
             diffs.append((pl(Q[tree], idx) - pl(Q[other], idx)) / pl(Q[other], idx) * 100)
         boot[other] = {"meanPct": round(float(np.mean(diffs)), 2), "lo": round(float(np.percentile(diffs, 2.5)), 2), "hi": round(float(np.percentile(diffs, 97.5)), 2)}
     out["bootstrapP90"] = boot
+    # price-index experiment: restate training dollars in 2023 prices with the CPI for medical care (BLS series
+    # CUSR0000SAM via FRED CPIMEDSL, annual averages of monthly values) and re-test
+    cpi = {2021: 525.265, 2022: 546.551, 2023: 549.085}
+    trc = trf.copy(); trc["oop"] = trc.apply(lambda r: r.oop * cpi[2023] / cpi[int(r.year)], axis=1)
+    rc = evaluate(m_tree(trc, best["depth"], best["leaf"]), te)
+    out["cpiExperiment"] = {"cpi": cpi, "cov90": rc["0.9"]["coverage"], "pinball90": rc["0.9"]["pinball"],
+                            "meanOOPgrowth2022to2023": round((data[2023].oop @ data[2023].w / data[2023].w.sum()) / (data[2022].oop @ data[2022].w / data[2022].w.sum()) - 1, 4),
+                            "cpiGrowth2022to2023": round(cpi[2023] / cpi[2022] - 1, 4)}
+    print("cpi experiment", out["cpiExperiment"])
     qt = Q[tree]
     out["cushionSpread"] = {"p10": float(wquantile(qt, w, [0.1])[0]), "p50": float(wquantile(qt, w, [0.5])[0]), "p90": float(wquantile(qt, w, [0.9])[0])}
     print("bootstrap", boot, "spread", out["cushionSpread"])
@@ -199,7 +211,7 @@ def main(folder):
     for i in range(tr_.node_count):
         if tr_.children_left[i] == -1:
             L = leaves[i]
-            nodes.append({"leaf": True, "q": [round(float(x), 2) for x in L["q"]], "n": L["n"], "pzero": round(L["pzero"], 4), "mean": round(L["mean"], 2),
+            nodes.append({"leaf": True, "q": [round(float(x), 2) for x in L["q"]], "p90ci": [round(L["p90lo"]), round(L["p90hi"])], "n": L["n"], "pzero": round(L["pzero"], 4), "mean": round(L["mean"], 2),
                           "share": round(L["wsum"] / float(dep.w.sum()), 5)})
         else:
             nodes.append({"leaf": False, "f": FEATURES[tr_.feature[i]], "t": round(float(tr_.threshold[i]), 4), "l": int(tr_.children_left[i]), "r": int(tr_.children_right[i])})

@@ -7,7 +7,7 @@ export type Profile = {
   age: number; female: boolean; region: 1 | 2 | 3 | 4; income: 1 | 2 | 3 | 4 | 5; coverage: Coverage;
   health: 1 | 2 | 3 | 4 | 5; mental: 1 | 2 | 3 | 4 | 5; conditions: string[];
 };
-type Node = { leaf: true; q: number[]; n: number; pzero: number; mean: number; share: number } | { leaf: false; f: string; t: number; l: number; r: number };
+type Node = { leaf: true; q: number[]; p90ci: [number, number]; n: number; pzero: number; mean: number; share: number } | { leaf: false; f: string; t: number; l: number; r: number };
 export type Model = { nLeaves: number; depth: number; minLeafShare: number; trainedOn: number[]; levels: number[]; features: string[]; conditions: Record<string, string>; nodes: Node[]; importance: Record<string, number>; population: { q: number[]; pzero: number; p50: number; p90: number; mean: number } };
 export const MODEL = model as unknown as Model;
 export const CONDITION_CODES = Object.keys(MODEL.conditions);
@@ -96,7 +96,7 @@ export function estimate(p: Profile, opts: { savings?: number; oopMax?: number }
   const res = {
     leaf: leafIndex, n: leaf.n, share: leaf.share, rules: describe(path, m),
     pzero: leaf.pzero, mean: Math.round(leaf.mean),
-    cushions: { p50: cushion(0.5), p75: cushion(0.75), p90: cushion(0.9), p95: cushion(0.95) },
+    cushions: { p50: cushion(0.5), p75: cushion(0.75), p90: cushion(0.9), p95: cushion(0.95) }, p90ci: leaf.p90ci,
     curve, population: { p50: m.population.p50, p90: m.population.p90, mean: Math.round(m.population.mean), pzero: m.population.pzero },
     savings: opts.savings !== undefined && opts.savings >= 0 ? { amount: opts.savings, pExceed: +(1 - cdf(leaf.q, L, opts.savings)).toFixed(4) } : null,
     oopMax: opts.oopMax && opts.oopMax > 0 ? { amount: opts.oopMax, pAbove: +(1 - cdf(leaf.q, L, opts.oopMax)).toFixed(4) } : null,

@@ -51,6 +51,8 @@ describe("estimates", () => {
     const e2 = estimate(base, { savings: e.cushions.p90 });
     expect(e2.savings!.pExceed).toBeCloseTo(0.1, 2);
     expect(e.rules.length).toBeGreaterThan(0);
+    expect(e.p90ci[0]).toBeLessThanOrEqual(e.cushions.p90 + 1);
+    expect(e.p90ci[1]).toBeGreaterThanOrEqual(e.cushions.p90 - 1);
   });
   it("more conditions and poorer health mean a bigger cushion (on average across profiles)", () => {
     const sick = estimate({ ...base, age: 62, health: 4, conditions: ["HIBPDX", "DIABDX_M18", "ARTHDX", "CHOLDX"] });

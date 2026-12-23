@@ -5,7 +5,7 @@ import { ExceedChart } from "@/components/ExceedChart";
 type Coverage = "private" | "medicare" | "public" | "uninsured";
 type Profile = { age: number; female: boolean; region: number; income: number; coverage: Coverage; health: number; mental: number; conditions: string[] };
 type Est = {
-  n: number; share: number; rules: string[]; pzero: number; mean: number; cushions: { p50: number; p75: number; p90: number; p95: number };
+  p90ci: [number, number]; n: number; share: number; rules: string[]; pzero: number; mean: number; cushions: { p50: number; p75: number; p90: number; p95: number };
   curve: { x: number; exceed: number; everyone: number }[]; population: { p50: number; p90: number; mean: number; pzero: number };
   savings: { amount: number; pExceed: number } | null; oopMax: { amount: number; pAbove: number } | null;
 };
@@ -107,7 +107,8 @@ export default function Estimator() {
                     <div key={l as string} className={`rounded-xl p-3 ${l === "9 in 10 spent less than" ? "bg-gold-soft" : "bg-paper"}`}><p className="text-xs text-muted">{l}</p><p className="text-xl font-bold tabular">{usd(v as number)}</p></div>
                   ))}
                 </div>
-                <p className="mt-3 text-sm text-muted tabular">Average {usd(est.mean)} · {pct(est.pzero)} spent nothing. Everyone in the survey: 9 in 10 under {usd(est.population.p90)}, average {usd(est.population.mean)}.</p>
+                <p className="mt-3 text-sm text-muted tabular">How sure: with {est.n.toLocaleString()} people in this group, the 9-in-10 amount could plausibly be anywhere from {usd(est.p90ci[0])} to {usd(est.p90ci[1])} (95% bootstrap interval).</p>
+                <p className="mt-1 text-sm text-muted tabular">Average {usd(est.mean)} · {pct(est.pzero)} spent nothing. Everyone in the survey: 9 in 10 under {usd(est.population.p90)}, average {usd(est.population.mean)}.</p>
                 {est.savings && (
                   <p className={`mt-3 rounded-lg px-3 py-2 text-[15px] ${est.savings.pExceed > 0.2 ? "bg-warn-soft text-warn" : "bg-good-soft text-good"}`}>
                     With {usd(est.savings.amount)} set aside, about <strong>{pct(est.savings.pExceed)}</strong> of people like you would have needed more than that in a year.

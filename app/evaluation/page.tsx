@@ -46,6 +46,7 @@ export default function Evaluation() {
           <h2 className="text-xl font-bold">Calibration in 2023</h2>
           <Calibration pts={ev.calibration} />
           <p className="mt-2 text-sm text-muted">Points sit slightly under the line: 2023 costs were higher than 2021–2022 (average {usd(ev.years["2023"].meanOOP)} vs {usd(ev.years["2022"].meanOOP)}), so cushions built on past years cover a little less than stated. Below the median many people spend $0, so lower levels are not shown.</p>
+          <p className="mt-2 text-sm text-muted">Does a price index fix it? Restating the training years in 2023 prices with the CPI for medical care moved 90th-percentile coverage only from {(ev.test.models[TREE]["0.9"].coverage * 100).toFixed(1)}% to {(ev.cpiExperiment.cov90 * 100).toFixed(1)}%: medical prices rose {(ev.cpiExperiment.cpiGrowth2022to2023 * 100).toFixed(1)}% from 2022 to 2023 while average out-of-pocket spending rose {(ev.cpiExperiment.meanOOPgrowth2022to2023 * 100).toFixed(1)}%. Prices explain little of the drift.</p>
         </section>
         <section className="card p-5">
           <h2 className="text-xl font-bold">Does it work for everyone?</h2>
@@ -63,7 +64,7 @@ export default function Evaluation() {
         <h2 className="text-2xl font-bold">Limitations and risks</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px]">
           <li><strong>Groups, not individuals.</strong> The model predicts what people with the same answers spent. Your own year depends on things it doesn&apos;t know: planned care, your plan&apos;s design, your providers&apos; prices.</li>
-          <li><strong>Past dollars.</strong> The deployed model uses 2022–2023 spending without adjusting for price growth; in the test year coverage fell short of the stated level by about one percentage point.</li>
+          <li><strong>Drift.</strong> The deployed model uses 2022–2023 spending. In the test year, cushions built on earlier years covered about one percentage point fewer people than stated, and a medical price index did not fix it, so expect some drift in later years.</li>
           <li><strong>What&apos;s counted.</strong> Out-of-pocket payments for care and prescriptions recorded by MEPS. Premiums, over-the-counter purchases and non-medical costs of illness (lost wages, travel) are not included.</li>
           <li><strong>The tail is thin.</strong> Very large bills are rare and hard to predict. Above the 99th percentile the model uses a fitted exponential tail, which may understate catastrophic years.</li>
           <li><strong>Survey answers.</strong> MEPS relies on household reports checked against providers; conditions are self-reported diagnoses. Small groups (for example the uninsured with several conditions) are more uncertain than one number suggests.</li>
