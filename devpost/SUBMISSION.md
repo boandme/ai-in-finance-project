@@ -2,7 +2,7 @@
 Cushion
 
 # Tagline
-How much should you set aside for medical bills? A model trained on the federal Medical Expenditure Panel Survey shows the range of out-of-pocket costs for people like you, tested on a year it never saw.
+How much should you set aside for medical bills? A model trained on the federal Medical Expenditure Panel Survey shows the range of costs for people like you, tested on a year it never saw.
 
 # About the project
 
