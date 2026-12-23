@@ -1,6 +1,6 @@
 # Cushion
 
-**Live site: https://boandme.github.io/ai-in-finance-project/**
+**Live site: https://boandme.github.io/cushion/**
 
 How much should you set aside for medical bills? Cushion estimates the distribution of a person's yearly
 out-of-pocket health spending from a few non-identifying answers, using a machine-learning model trained on the

@@ -105,5 +105,5 @@ I learned how much risk an average hides, and that a slightly less accurate mode
 Python, scikit-learn, pandas, NumPy, pyreadstat, Next.js, React, TypeScript, Tailwind CSS, SVG, Vitest, Playwright, GitHub Pages, MEPS
 
 # Links
-- GitHub: https://github.com/boandme/ai-in-finance-project
-- Website: https://boandme.github.io/ai-in-finance-project/
+- GitHub: https://github.com/boandme/cushion
+- Website: https://boandme.github.io/cushion/
