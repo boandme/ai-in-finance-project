@@ -156,7 +156,7 @@ export default function Estimator() {
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
                   <li>Your plan&apos;s deductible and out-of-pocket maximum, and whether your doctors are in network.</li>
                   <li>Care you already know is coming (a surgery, a pregnancy, a new prescription). The model only knows your answers, not your plans.</li>
-                  <li>Premiums, dental and vision, which are separate from these costs.</li>
+                  <li>Premiums, which are separate from these costs.</li>
                   <li>That this is a survey of past spending in 2022–2023 dollars. Prices rise; in the test year, 9-in-10 cushions covered 88.6% of people instead of 90%.</li>
                 </ul>
               </div>
