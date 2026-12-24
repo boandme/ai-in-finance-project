@@ -39,7 +39,7 @@ export default function About() {
       </ul>
 
       <h2 className="mt-8 text-2xl font-bold">Reproduce</h2>
-      <pre className="mt-2 overflow-x-auto rounded-lg bg-ink p-4 text-sm text-white">{`# download h233dta.zip, h243dta.zip, h251dta.zip from meps.ahrq.gov and unzip into ./meps
+      <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-ink p-4 text-sm text-white">{`# download h233dta.zip, h243dta.zip, h251dta.zip from meps.ahrq.gov and unzip into ./meps
 pip install pandas numpy scikit-learn pyreadstat
 python3 scripts/train.py ./meps      # writes model/cushion-tree.json and model/evaluation.json
 npm install && npm test && npm run dev`}</pre>
