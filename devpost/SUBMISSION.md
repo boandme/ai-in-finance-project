@@ -17,7 +17,7 @@ Cushion asks a few non-identifying questions: age, sex, region, household income
 - **The cushion that would have covered 50%, 75%, 90% and 95% of people like you** for a year of out-of-pocket health costs, plus the average and the share who paid nothing.
 - **A curve of the chance of spending more than each amount**, against everyone in the survey, with your savings and the 90% cushion marked.
 - **How sure the 9-in-10 amount is**: a 95% bootstrap interval that reflects how many survey respondents are in your group.
-- **The chance your savings fall short**: "With $1,000 set aside, about 42% of people like you would have needed more than that in a year. It also gives the gap to the 9-in-10 cushion in plain arithmetic: "$2,726 more: about $228 a month for a year" (no investment returns assumed).
+- **The chance your savings fall short**: "With $1,000 set aside, about 42% of people like you would have needed more than that in a year." It also gives the gap to the 9-in-10 cushion in plain arithmetic: "$2,726 more: about $228 a month for a year" (no investment returns assumed).
 - **Who "people like you" are**: the rules that placed you in your group, in plain words ("not Medicaid or other public coverage", "2 of the listed conditions", "income 200–400% of the poverty line"), and how big the group is.
 - **Your plan's out-of-pocket maximum**, if you enter it, with an explanation of what it does and doesn't cap.
 - **A household cushion**: add members one by one and get a combined cushion from 20,000 simulated years, with the independence assumption stated.
