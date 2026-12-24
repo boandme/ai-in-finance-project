@@ -77,3 +77,11 @@ describe("estimates", () => {
     expect(p).toMatchObject({ age: 85, coverage: "private", income: 1, conditions: ["DIABDX_M18"], health: 2 });
   });
 });
+
+describe("savingsGap", () => {
+  it("gives the gap to the cushion and a 12-month pace", async () => {
+    const { savingsGap } = await import("@/lib/model");
+    expect(savingsGap(1000, 3726)).toEqual({ gap: 2726, monthly: 228, covered: false });
+    expect(savingsGap(5000, 3726)).toEqual({ gap: 0, monthly: 0, covered: true });
+  });
+});

@@ -1,4 +1,5 @@
 "use client";
+import { savingsGap } from "@/lib/model";
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { ExceedChart } from "@/components/ExceedChart";
@@ -56,7 +57,13 @@ export default function Estimator() {
       <h1 className="text-4xl font-bold">Estimate your health-cost cushion</h1>
       <p className="mt-2 max-w-3xl text-muted">Answer a few questions. The model finds people in a national survey who answered the same way and shows what they actually paid out of pocket for care in a year. Nothing you enter is stored.</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[360px_1fr]">
-        <form className="card space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); void run(); }} aria-label="Your profile">
+        <form className="card space-y-4 p-5" onSubmit={(e) => {
+          e.preventDefault();
+          void run().then(() => {
+            // on a phone the result sits below the long form: bring it into view
+            if (window.matchMedia("(max-width: 1023px)").matches) document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }} aria-label="Your profile">
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm font-semibold">Age<input className="field" type="number" min={0} max={85} value={p.age} onChange={(e) => set("age", Number(e.target.value))} /></label>
             <label className="text-sm font-semibold">Sex<select className="field" value={p.female ? "f" : "m"} onChange={(e) => set("female", e.target.value === "f")}><option value="f">Female</option><option value="m">Male</option></select></label>
@@ -97,7 +104,7 @@ export default function Estimator() {
           {err && <p className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad" role="alert">{err}</p>}
         </form>
 
-        <section aria-live="polite" className="space-y-5">
+        <section id="result" aria-live="polite" className="scroll-mt-20 space-y-5">
           {est && (
             <>
               <div className="card p-5">
@@ -113,6 +120,12 @@ export default function Estimator() {
                 {est.savings && (
                   <p className={`mt-3 rounded-lg px-3 py-2 text-[15px] ${est.savings.pExceed > 0.2 ? "bg-warn-soft text-warn" : "bg-good-soft text-good"}`}>
                     With {usd(est.savings.amount)} set aside, about <strong>{pct(est.savings.pExceed)}</strong> of people like you would have needed more than that in a year.
+                    {(() => {
+                      const g = savingsGap(est.savings.amount, est.cushions.p90);
+                      return g.covered
+                        ? <> That already covers 9 in 10 people like you.</>
+                        : <> Reaching the 9-in-10 cushion takes <strong>{usd(g.gap)}</strong> more: about {usd(g.monthly)} a month for a year.</>;
+                    })()}
                   </p>
                 )}
                 {est.oopMax && (

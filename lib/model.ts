@@ -133,3 +133,9 @@ export function parseProfile(x: unknown): Profile {
     mental: int(o.mental, 1, 5, 2) as Profile["mental"], conditions: conds,
   };
 }
+
+/** How far a savings amount is from a target cushion, and the same gap spread over 12 months (plain arithmetic, no returns assumed). */
+export function savingsGap(savings: number, target: number) {
+  const gap = Math.max(0, Math.round(target - savings));
+  return { gap, monthly: Math.ceil(gap / 12), covered: gap === 0 };
+}
