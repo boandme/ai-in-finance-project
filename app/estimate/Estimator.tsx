@@ -185,9 +185,9 @@ export default function Estimator() {
                 <div className="opener mt-3">
                   <div className="no-print"><ExceedChart curve={est.curve} marks={[{ x: est.cushions.p90, label: `9 in 10: ${usd(est.cushions.p90)}`, color: "#b8860b" }, ...(est.savings ? [{ x: est.savings.amount, label: `Saved: ${usd(est.savings.amount)}`, color: "#a3261b" }] : [])]} /></div>
                   <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Chance table">
-                    <table className="mt-3 w-full min-w-[460px] text-left text-[15px]">
+                    <table className="mt-3 w-full text-left text-[14px] sm:text-[15px]">
                       <caption className="sr-only">Chance of spending more than each amount</caption>
-                      <thead><tr className="border-b-2 border-ink"><th className="py-2 font-semibold">More than</th>{[250, 1000, 2000, 5000, 10000].map((x) => <th key={x} className="fig py-2 text-right font-semibold">{usd(x)}</th>)}</tr></thead>
+                      <thead><tr className="border-b-2 border-ink"><th className="py-2 font-semibold">More than</th>{[250, 1000, 2000, 5000, 10000].map((x) => <th key={x} className="fig py-2 pl-2 text-right font-semibold">{x >= 1000 ? `$${x / 1000}k` : usd(x)}</th>)}</tr></thead>
                       <tbody>
                         <tr className="border-b border-rule"><td className="py-2 font-semibold text-ledger">People like you</td>{[250, 1000, 2000, 5000, 10000].map((x) => <td key={x} className="fig text-right">{pct(est.curve.find((c) => c.x === x)!.exceed)}</td>)}</tr>
                         <tr className="border-b border-rule"><td className="py-2">Everyone</td>{[250, 1000, 2000, 5000, 10000].map((x) => <td key={x} className="fig text-right">{pct(est.curve.find((c) => c.x === x)!.everyone)}</td>)}</tr>
