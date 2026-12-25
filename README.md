@@ -20,7 +20,7 @@ Educational estimate, not financial or medical advice.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 16 tests, including a check that the web model routes 300 real records exactly like scikit-learn
+npm test           # 19 tests, including a check that the web model routes 300 real records exactly like scikit-learn
 ```
 
 Requires Node 20+. No API keys, no environment variables; hosted on GitHub Pages, where the API handlers (`route.api.ts`) run in the browser.
