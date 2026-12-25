@@ -151,9 +151,9 @@ export default function Estimator() {
                     <>
                       <fieldset className="no-print mt-4">
                         <legend className="font-semibold">Spread the gap over</legend>
-                        <div className="mt-2 flex">
+                        <div className="mt-2 flex max-w-sm">
                           {[6, 12, 24].map((m) => (
-                            <label key={m} className="choice -ml-px first:ml-0"><input type="radio" name="months" className="sr-only" checked={months === m} onChange={() => setMonths(m)} />{m} months</label>
+                            <label key={m} className="choice -ml-px flex-1 justify-center first:ml-0"><input type="radio" name="months" className="sr-only" checked={months === m} onChange={() => setMonths(m)} />{m} months</label>
                           ))}
                         </div>
                       </fieldset>
