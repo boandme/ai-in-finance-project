@@ -48,10 +48,10 @@ npm install && npm test && npm run dev`}</pre>
       <h2 className="opener mt-10 text-2xl font-bold">Attribution</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
         <li>Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, full-year consolidated data files 2021, 2022, 2023. <a className="text-ledger underline" href="https://meps.ahrq.gov/mepsweb/data_stats/download_data_files.jsp">meps.ahrq.gov</a>. MEPS public-use data may not be used to try to identify any person.</li>
-        <li>KFF Health Care Debt Survey (2022). <a className="break-all text-ledger underline" href="https://www.kff.org/health-costs/kff-health-care-debt-survey/">kff.org</a></li>
-        <li>Board of Governors of the Federal Reserve System, Economic Well-Being of U.S. Households in 2025. <a className="break-all text-ledger underline" href="https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-executive-summary.htm">federalreserve.gov</a></li>
-        <li>U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers: Medical Care (CPIMEDSL), retrieved from FRED, Federal Reserve Bank of St. Louis. <a className="break-all text-ledger underline" href="https://fred.stlouisfed.org/series/CPIMEDSL">fred.stlouisfed.org/series/CPIMEDSL</a> (used only in a test-year experiment)</li>
-        <li>HHS 2026 poverty guidelines, Federal Register 91 FR 1797. <a className="break-all text-ledger underline" href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">govinfo.gov</a></li>
+        <li>KFF Health Care Debt Survey (2022). <a className="break-words text-ledger underline hover:decoration-2" href="https://www.kff.org/health-costs/kff-health-care-debt-survey/">kff.org</a></li>
+        <li>Board of Governors of the Federal Reserve System, Economic Well-Being of U.S. Households in 2025. <a className="break-words text-ledger underline hover:decoration-2" href="https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-executive-summary.htm">federalreserve.gov</a></li>
+        <li>U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers: Medical Care (CPIMEDSL), retrieved from FRED, Federal Reserve Bank of St. Louis. <a className="break-words text-ledger underline hover:decoration-2" href="https://fred.stlouisfed.org/series/CPIMEDSL">fred.stlouisfed.org/series/CPIMEDSL</a> (used only in a test-year experiment)</li>
+        <li>HHS 2026 poverty guidelines, Federal Register 91 FR 1797. <a className="break-words text-ledger underline hover:decoration-2" href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">govinfo.gov</a></li>
         <li>Libraries: scikit-learn, pandas, NumPy, pyreadstat (training); Next.js, React, Tailwind CSS (site); Vitest and Playwright (testing).</li>
       </ul>
     </div>
