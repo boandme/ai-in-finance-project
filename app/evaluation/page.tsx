@@ -70,7 +70,7 @@ export default function Evaluation() {
           <li><strong>The tail is thin.</strong> Very large bills are rare and hard to predict. Above the 99th percentile the model uses a fitted exponential tail, which may understate catastrophic years.</li>
           <li><strong>Survey answers.</strong> MEPS relies on household reports checked against providers; conditions are self-reported diagnoses. Small groups (for example the uninsured with several conditions) are more uncertain than one number suggests.</li>
           <li><strong>Households.</strong> The household view assumes members&apos; costs are independent; real families share risks.</li>
-          <li><strong>Not advice.</strong> Cushion is an educational estimate. It doesn&apos;t recommend products or tell anyone how much to save.</li>
+          <li><strong>Not advice.</strong> Cushion is an educational estimate. It recommends no products. Its savings target is the amount that covered 9 in 10 people with the same answers, a starting point to check against your own plan and budget, not personal financial advice.</li>
         </ul>
       </section>
 
