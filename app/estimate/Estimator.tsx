@@ -2,6 +2,7 @@
 import { savingsGap, savingsTarget } from "@/lib/model";
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
+import { answersToQuery, queryToAnswers } from "@/lib/link";
 import { ExceedChart } from "@/components/ExceedChart";
 
 type Coverage = "private" | "medicare" | "public" | "uninsured";
@@ -37,16 +38,31 @@ export default function Estimator() {
   const [shown, setShown] = useState<null | "mine">(null); // null until the person runs their own answers
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => ({ ...x, [k]: v }));
 
-  const run = async (prof = p) => {
+  const [linkNote, setLinkNote] = useState("");
+  const [shownFor, setShownFor] = useState<{ p: Profile; sv: string; mx: string } | null>(null); // the answers behind the result on screen
+  const run = async (prof = p, sv = savings, mx = oopMax) => {
     setErr(null);
     try {
-      const r = await apiFetch("/api/estimate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ profile: prof, savings, oopMax }) });
+      const r = await apiFetch("/api/estimate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ profile: prof, savings: sv, oopMax: mx }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
-      setEst(j);
+      setEst(j); setShownFor({ p: prof, sv, mx }); setLinkNote("");
     } catch (e) { setErr((e as Error).message || "Couldn't reach the model."); }
   };
-  useEffect(() => { void run(DEFAULT); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // a link made with "Copy a link to these answers" opens with those answers
+    const a = queryToAnswers(window.location.search);
+    if (a) {
+      setP(a.profile as Profile); setSavings(a.savings); setOopMax(a.oopMax); setShown("mine");
+      void run(a.profile as Profile, a.savings, a.oopMax);
+    } else void run(DEFAULT);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const copyLink = async () => {
+    const f = shownFor ?? { p, sv: savings, mx: oopMax };
+    const url = `${window.location.origin}${window.location.pathname}?${answersToQuery(f.p as Parameters<typeof answersToQuery>[0], f.sv, f.mx)}`;
+    try { await navigator.clipboard.writeText(url); setLinkNote("Link copied. It holds these answers, so share it only with people you'd show them to."); }
+    catch { setLinkNote(url); }
+  };
 
   const runHouse = async (list = members) => {
     if (!list.length) { setHouse(null); return; }
@@ -164,7 +180,11 @@ export default function Estimator() {
                     </>
                   )}
                   <p className="mt-3 text-[15px] text-muted">Plain arithmetic: no interest or investment returns assumed.</p>
-                  <button type="button" className="btn btn-plain no-print mt-4" onClick={() => window.print()}>Print this estimate</button>
+                  <div className="no-print mt-4 flex flex-wrap gap-3">
+                    <button type="button" className="btn btn-plain" onClick={() => window.print()}>Print this estimate</button>
+                    <button type="button" className="btn btn-plain" onClick={copyLink}>Copy a link to these answers</button>
+                  </div>
+                  {linkNote && <p role="status" className="no-print mt-2 break-all text-[15px] text-muted">{linkNote}</p>}
                 </div>
               </div>
 
