@@ -9,6 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "next": "^15.5.31",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

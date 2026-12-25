@@ -134,8 +134,19 @@ export function parseProfile(x: unknown): Profile {
   };
 }
 
-/** How far a savings amount is from a target cushion, and the same gap spread over 12 months (plain arithmetic, no returns assumed). */
-export function savingsGap(savings: number, target: number) {
+/** How far a savings amount is from a target cushion, and the same gap spread over some months (plain arithmetic, no returns assumed). */
+export function savingsGap(savings: number, target: number, months = 12) {
   const gap = Math.max(0, Math.round(target - savings));
-  return { gap, monthly: Math.ceil(gap / 12), covered: gap === 0 };
+  const m = Math.max(1, Math.round(months));
+  return { gap, monthly: Math.ceil(gap / m), covered: gap === 0 };
+}
+
+/**
+ * The amount to save toward. Starts from the cushion that covered 9 in 10 people like you. If the plan's
+ * out-of-pocket maximum is lower, covered in-network care in one plan year can't cost more than that, so the
+ * maximum becomes the target (care outside the plan can still go past it; the page says so).
+ */
+export function savingsTarget(p90: number, oopMax?: number | null): { amount: number; basis: "p90" | "oopMax" } {
+  if (oopMax && oopMax > 0 && oopMax < p90) return { amount: Math.round(oopMax), basis: "oopMax" };
+  return { amount: Math.round(p90), basis: "p90" };
 }

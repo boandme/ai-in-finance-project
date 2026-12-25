@@ -5,7 +5,13 @@
 How much should you set aside for medical bills? Cushion estimates the distribution of a person's yearly
 out-of-pocket health spending from a few non-identifying answers, using a machine-learning model trained on the
 US Medical Expenditure Panel Survey (MEPS), and turns it into a savings cushion (the amount that covered 50%, 75%,
-90% or 95% of people like them), the chance a given savings amount falls short, and a household total.
+90% or 95% of people like them), a savings target with the gap from what you have and a monthly pace (capped by
+the plan's out-of-pocket maximum when that is lower), the chance a given savings amount falls short, a household
+total, and a printout to share with whoever manages the money.
+
+Who it is for: US households setting next year's savings goal for medical bills.
+
+![The estimate: a savings target, the gap and a monthly pace](docs/screenshots/02-estimate.png)
 
 Educational estimate, not financial or medical advice.
 
@@ -14,7 +20,7 @@ Educational estimate, not financial or medical advice.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 10 tests, including a check that the web model routes 300 real records exactly like scikit-learn
+npm test           # 11 tests, including a check that the web model routes 300 real records exactly like scikit-learn
 ```
 
 Requires Node 20+. No API keys, no environment variables; hosted on GitHub Pages, where the API handlers (`route.api.ts`) run in the browser.

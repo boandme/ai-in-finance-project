@@ -85,3 +85,15 @@ describe("savingsGap", () => {
     expect(savingsGap(5000, 3726)).toEqual({ gap: 0, monthly: 0, covered: true });
   });
 });
+
+describe("savingsTarget", () => {
+  it("uses the 9-in-10 cushion unless a lower out-of-pocket maximum caps covered care", async () => {
+    const { savingsTarget, savingsGap } = await import("@/lib/model");
+    expect(savingsTarget(3726)).toEqual({ amount: 3726, basis: "p90" });
+    expect(savingsTarget(3726, 0)).toEqual({ amount: 3726, basis: "p90" });
+    expect(savingsTarget(3726, 9200)).toEqual({ amount: 3726, basis: "p90" });
+    expect(savingsTarget(3726, 2500)).toEqual({ amount: 2500, basis: "oopMax" });
+    expect(savingsGap(1000, 3726, 6)).toEqual({ gap: 2726, monthly: 455, covered: false });
+    expect(savingsGap(1000, 3726, 24)).toEqual({ gap: 2726, monthly: 114, covered: false });
+  });
+});
