@@ -81,3 +81,5 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-
   .lrow.marked { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media (min-width: 640px) { .navlink { padding: 0.5rem 0.75rem; } }
+
+@page { margin: 14mm; }

@@ -127,7 +127,7 @@ export default function Estimator() {
           {est && target && gap && (
             <>
               <div className="print-only">
-                <p className="text-2xl font-bold">Cushion estimate</p>
+                <p className="text-2xl font-bold">Cushion estimate <span className="text-base font-normal">printed {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span></p>
                 <p>For: {p.age}-year-old {p.female ? "woman" : "man"}, {REGION_LABEL[p.region]}, {COV_LABEL[p.coverage]}, {INCOME_LABEL[p.income]}, health {HEALTH[p.health - 1].toLowerCase()}, mental health {HEALTH[p.mental - 1].toLowerCase()}{condNames.length ? `, ${condNames.join(", ").toLowerCase()}` : ", none of the listed conditions"}. Saved: {usd(have)}.{est.oopMax ? ` Plan out-of-pocket maximum: ${usd(est.oopMax.amount)}.` : ""}</p>
                 <p className="mt-1">Source: Medical Expenditure Panel Survey 2022 and 2023, out-of-pocket costs for care and prescriptions, not premiums. Educational estimate, not advice.</p>
               </div>
