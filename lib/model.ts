@@ -150,3 +150,30 @@ export function savingsTarget(p90: number, oopMax?: number | null): { amount: nu
   if (oopMax && oopMax > 0 && oopMax < p90) return { amount: Math.round(oopMax), basis: "oopMax" };
   return { amount: Math.round(p90), basis: "p90" };
 }
+
+const HEALTH_WORD = ["", "excellent", "very good", "good", "fair", "poor"];
+
+/**
+ * One-answer comparisons: the 9-in-10 cushion for the group a person would land in if one answer were different
+ * (a listed condition left off, health one step better or worse, ten years older or younger). Coverage is left out on purpose:
+ * the uninsured look cheap in the survey only because they used little care, which is no reason to drop coverage.
+ * Only answers that move the person to another group are returned, largest change first. These are other groups in the
+ * survey, not a forecast of what changing something would do.
+ */
+export function whatMoves(p: Profile, m: Model = MODEL, limit = 5) {
+  const base = estimate(p, {}, m);
+  const out: { change: string; p90: number; diff: number; n: number }[] = [];
+  const tryVariant = (change: string, v: Profile) => {
+    const r = route(v, m);
+    if (r.leafIndex === base.leaf) return;
+    const e = estimate(v, {}, m);
+    out.push({ change, p90: e.cushions.p90, diff: e.cushions.p90 - base.cushions.p90, n: e.n });
+  };
+  for (const c of p.conditions) tryVariant(`without ${m.conditions[c] ?? c}`, { ...p, conditions: p.conditions.filter((x) => x !== c) });
+  if (p.health > 1) tryVariant(`overall health ${HEALTH_WORD[p.health - 1]} instead of ${HEALTH_WORD[p.health]}`, { ...p, health: (p.health - 1) as Profile["health"] });
+  if (p.health < 5) tryVariant(`overall health ${HEALTH_WORD[p.health + 1]} instead of ${HEALTH_WORD[p.health]}`, { ...p, health: (p.health + 1) as Profile["health"] });
+  if (p.age >= 10) tryVariant(`ten years younger (${p.age - 10})`, { ...p, age: p.age - 10 });
+  if (p.age <= 75) tryVariant(`ten years older (${p.age + 10})`, { ...p, age: p.age + 10 });
+  out.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+  return { p90: base.cushions.p90, rows: out.slice(0, limit) };
+}

@@ -10,6 +10,7 @@ type Est = {
   p90ci: [number, number]; n: number; share: number; rules: string[]; pzero: number; mean: number; cushions: { p50: number; p75: number; p90: number; p95: number };
   curve: { x: number; exceed: number; everyone: number }[]; population: { p50: number; p90: number; mean: number; pzero: number };
   savings: { amount: number; pExceed: number } | null; oopMax: { amount: number; pAbove: number } | null;
+  moves?: { change: string; p90: number; diff: number; n: number }[];
 };
 type House = { members: number; mean: number; cushions: { p50: number; p75: number; p90: number; p95: number }; pExceed: number | null; perMember: { p90: number }[] };
 
@@ -204,6 +205,27 @@ export default function Estimator() {
                   <ul className="mt-2 list-disc pl-6">{est.rules.map((r) => <li key={r}>{r}</li>)}</ul>
                   <p className="mt-3 text-[15px] text-muted">Answers that are not in this list didn&apos;t change your group. Costs are what respondents paid themselves in 2022 and 2023 (deductibles, copays, uncovered care, prescriptions), not premiums.</p>
                 </div>
+                {est.moves && est.moves.length > 0 && (
+                  <div className="mt-6">
+                    <h3 className="text-lg font-bold">Which answers move your 9-in-10 amount</h3>
+                    <p className="mt-1 text-[15px] text-muted">If one answer were different, you would land in another group. These are what those groups paid, not a forecast of what a change would do for you.</p>
+                    <table className="mt-3 w-full text-[15px]">
+                      <caption className="sr-only">The 9-in-10 cushion for the group you would be in if one answer were different</caption>
+                      <thead><tr className="border-b-2 border-ink text-left"><th scope="col" className="py-2 font-semibold">If you answered</th><th scope="col" className="fig py-2 pl-2 text-right font-semibold">9 in 10</th><th scope="col" className="fig py-2 pl-2 text-right font-semibold">Change</th></tr></thead>
+                      <tbody>
+                        <tr className="border-b border-line"><th scope="row" className="py-2 text-left font-normal">as you did</th><td className="fig py-2 pl-2 text-right font-semibold">{usd(est.cushions.p90)}</td><td className="fig py-2 pl-2 text-right text-muted">&nbsp;</td></tr>
+                        {est.moves.map((m) => (
+                          <tr key={m.change} className="border-b border-line">
+                            <th scope="row" className="py-2 text-left font-normal">{m.change}</th>
+                            <td className="fig py-2 pl-2 text-right">{usd(m.p90)}</td>
+                            <td className="fig py-2 pl-2 text-right">{m.diff > 0 ? "+" : "−"}{usd(Math.abs(m.diff))}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="mt-2 text-[15px] text-muted">When two rows show the same amount, both answers lead to the same group. A small group&apos;s amount is less certain.</p>
+                  </div>
+                )}
               </div>
 
               <div className="no-print">
