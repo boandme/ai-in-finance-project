@@ -218,6 +218,10 @@ export default function Estimator() {
                     <>
                       <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span>{m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span></div>)}</div>
                       {house && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
+                      {house && members.length > 1 && (() => {
+                        const hg = savingsGap(Number(savings) || 0, house.cushions.p90, months);
+                        return <p className="mt-3 border-y-2 border-ink py-2 text-lg">{hg.covered ? <>Household savings already cover the 9-in-10 household cushion.</> : <>Household target: <strong className="fig">{usd(house.cushions.p90)}</strong>. Still to save: <strong className="fig">{usd(hg.gap)}</strong>, about <strong className="fig">{usd(hg.monthly)}</strong> a month for {months} months.</>}</p>;
+                      })()}
                       <p className="mt-2 text-[15px] text-muted">The simulation treats each person&apos;s costs as independent. Families often share risks (an accident, a new baby), so the real chance of a costly year can be higher.</p>
                     </>
                   )}
