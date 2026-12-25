@@ -71,7 +71,7 @@ export default function Estimator() {
           e.preventDefault();
           void run().then(() => {
             // on a phone the result sits below the long form: bring it into view
-            if (window.matchMedia("(max-width: 1023px)").matches) document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (window.matchMedia("(max-width: 1023px)").matches) document.getElementById("result")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
           });
         }} aria-label="Your answers">
           <h2 className="text-lg font-bold">Your answers</h2>
