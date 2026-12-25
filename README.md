@@ -7,7 +7,7 @@ out-of-pocket health spending from a few non-identifying answers, using a machin
 US Medical Expenditure Panel Survey (MEPS), and turns it into a savings cushion (the amount that covered 50%, 75%,
 90% or 95% of people like them), a savings target with the gap from what you have and a monthly pace (capped by
 the plan's out-of-pocket maximum when that is lower), the chance a given savings amount falls short, a household
-total, and a printout to share with whoever manages the money.
+total with its own target and monthly pace, and a printout to share with whoever manages the money.
 
 Who it is for: US households setting next year's savings goal for medical bills.
 
