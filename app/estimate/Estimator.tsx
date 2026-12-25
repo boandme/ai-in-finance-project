@@ -28,6 +28,7 @@ export default function Estimator() {
   const [p, setP] = useState<Profile>(DEFAULT);
   const [savings, setSavings] = useState("1000");
   const [oopMax, setOopMax] = useState("");
+  const [familyMax, setFamilyMax] = useState("");
   const [est, setEst] = useState<Est | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [members, setMembers] = useState<(Profile & { label: string })[]>([]);
@@ -242,9 +243,17 @@ export default function Estimator() {
                     <>
                       <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span>{m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span></div>)}</div>
                       {house && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
+                      {house && members.length > 1 && (
+                        <label className="mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(e.target.value.replace(/[^0-9]/g, ""))} />
+                          <span id="fam-hint" className="mt-1 block text-[14px] font-normal text-muted">The family out-of-pocket maximum on your plan, if you know it.</span></label>
+                      )}
                       {house && members.length > 1 && (() => {
-                        const hg = savingsGap(Number(savings) || 0, house.cushions.p90, months);
-                        return <p className="mt-3 border-y-2 border-ink py-2 text-lg">{hg.covered ? <>Household savings already cover the 9-in-10 household cushion.</> : <>Household target: <strong className="fig">{usd(house.cushions.p90)}</strong>. Still to save: <strong className="fig">{usd(hg.gap)}</strong>, about <strong className="fig">{usd(hg.monthly)}</strong> a month for {months} months.</>}</p>;
+                        const t = savingsTarget(house.cushions.p90, Number(familyMax) || null);
+                        const hg = savingsGap(Number(savings) || 0, t.amount, months);
+                        return <>
+                          <p className="mt-3 border-y-2 border-ink py-2 text-lg">{hg.covered ? <>Household savings already cover the {t.basis === "oopMax" ? "family out-of-pocket maximum" : "9-in-10 household cushion"}.</> : <>Household target: <strong className="fig">{usd(t.amount)}</strong>. Still to save: <strong className="fig">{usd(hg.gap)}</strong>, about <strong className="fig">{usd(hg.monthly)}</strong> a month for {months} months.</>}</p>
+                          {t.basis === "oopMax" && <p className="mt-2 text-[15px] text-muted">The target is your family maximum of {usd(t.amount)}, which is lower than the 9-in-10 household cushion of {usd(house.cushions.p90)}. The maximum covers in-network, covered care in one plan year; out-of-network or uncovered care and premiums are extra.</p>}
+                        </>;
                       })()}
                       <p className="mt-2 text-[15px] text-muted">The simulation treats each person&apos;s costs as independent. Families often share risks (an accident, a new baby), so the real chance of a costly year can be higher.</p>
                     </>
