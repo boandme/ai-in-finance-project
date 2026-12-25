@@ -15,7 +15,8 @@ export function ExceedChart({ curve, marks }: { curve: Pt[]; marks: { x: number;
   const line = (k: "exceed" | "everyone") => curve.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)},${y(p[k]).toFixed(1)}`).join(" ");
   const last = curve[curve.length - 1];
   return (
-    <figure className="relative">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Chart, scrolls sideways on small screens">
+    <figure className="relative min-w-[540px]">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Chance of yearly out-of-pocket health spending above each amount, for people like you and for everyone">
         {[0, 0.25, 0.5, 0.75, 1].map((p) => <g key={p}><line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="#e3e9e5" /><text x={L - 8} y={y(p) + 4} textAnchor="end" fontSize="12" fill="#46534c">{p * 100}%</text></g>)}
         {TICKS.map((t) => <text key={t} x={x(t)} y={H - B + 18} textAnchor="middle" fontSize="12" fill="#46534c">{money(t)}</text>)}
@@ -42,5 +43,6 @@ export function ExceedChart({ curve, marks }: { curve: Pt[]; marks: { x: number;
         </div>
       )}
     </figure>
+    </div>
   );
 }
