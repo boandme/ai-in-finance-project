@@ -31,6 +31,7 @@ export default function Estimator() {
   const [members, setMembers] = useState<(Profile & { label: string })[]>([]);
   const [house, setHouse] = useState<House | null>(null);
   const [months, setMonths] = useState(12);
+  const [shown, setShown] = useState<null | "mine">(null); // null until the person runs their own answers
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => ({ ...x, [k]: v }));
 
   const run = async (prof = p) => {
@@ -66,9 +67,16 @@ export default function Estimator() {
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="no-print text-3xl font-bold sm:text-4xl">Estimate your health-cost cushion</h1>
       <p className="no-print mt-2 max-w-3xl text-muted">Answer for one person. The model finds people in a national survey who answered the same way and shows what they paid out of pocket for care in a year. Add more people under Household. Nothing you enter is stored.</p>
+      {est && target && (
+        <p className="no-print mt-4 border-y border-rule py-3 lg:hidden">
+          {shown === null ? <>The form starts filled in for an example: a 52-year-old woman in the South on a private plan, with high blood pressure and high cholesterol and $1,000 saved. Her target: <strong className="fig">{usd(target.amount)}</strong>. </> : <>Your current result: save toward <strong className="fig">{usd(target.amount)}</strong>. </>}
+          <a href="#result" className="font-semibold text-ledger underline hover:decoration-2">Jump to the result</a>
+        </p>
+      )}
       <div className="mt-6 grid gap-8 lg:grid-cols-[360px_1fr]">
         <form className="sheet space-y-4 self-start p-4 sm:p-6" onSubmit={(e) => {
           e.preventDefault();
+          setShown("mine");
           void run().then(() => {
             // on a phone the result sits below the long form: bring it into view
             if (window.matchMedia("(max-width: 1023px)").matches) document.getElementById("result")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
