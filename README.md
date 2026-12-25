@@ -39,7 +39,7 @@ selection on 2021→2022, final test 2021–2022→2023, baselines, bootstrap, c
 ## What's where
 
 - `scripts/train.py`: data loading, features, baselines, model selection, out-of-time test, export
-- `lib/model.ts`: tree routing, plain-language rules, distribution functions, household simulation, and the one-answer comparisons ("which answers move your 9-in-10 amount": a condition left off, health one step either way, ten years either way; coverage is left out on purpose)
+- `lib/model.ts`: tree routing, plain-language rules, distribution functions, household simulation, and the one-answer comparisons ("which answers move your 9-in-10 amount": a condition left off, health one step either way, ten years either way; coverage is left out on purpose), and the drift-adjusted 9-in-10 level from the test-year calibration (stated 90% covered 88.6%, so 91.3% is shown as the drift-adjusted cushion)
 - `app/api/estimate`, `app/api/household`: predictions
 - `data/sample_meps_2023.csv`: 300 sample records (inputs, outcome, weight, assigned leaf) from the 2023 public-use file
 

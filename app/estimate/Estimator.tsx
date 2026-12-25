@@ -11,6 +11,7 @@ type Est = {
   curve: { x: number; exceed: number; everyone: number }[]; population: { p50: number; p90: number; mean: number; pzero: number };
   savings: { amount: number; pExceed: number } | null; oopMax: { amount: number; pAbove: number } | null;
   moves?: { change: string; p90: number; diff: number; n: number }[];
+  drift?: { level: number; p90: number; covered: number | null };
 };
 type House = { members: number; mean: number; cushions: { p50: number; p75: number; p90: number; p95: number }; pExceed: number | null; perMember: { p90: number }[] };
 
@@ -176,6 +177,7 @@ export default function Estimator() {
                   <div className="lrow text-muted"><span>Paid nothing</span><span className="lead" /><span className="fig">{pct(est.pzero)}</span></div>
                 </div>
                 <p className="mt-3 text-[15px] text-muted">How sure: with {est.n.toLocaleString()} people in this group, the 9-in-10 amount could plausibly be anywhere from <span className="fig">{usd(est.p90ci[0])}</span> to <span className="fig">{usd(est.p90ci[1])}</span> (95% bootstrap interval). Everyone in the survey: 9 in 10 under {usd(est.population.p90)}, average {usd(est.population.mean)}.</p>
+                {est.drift && est.drift.p90 > est.cushions.p90 && <p className="mt-2 text-[15px] text-muted">Prices and use drift: in the test year, 9-in-10 cushions built on earlier years covered {est.drift.covered !== null ? `${(est.drift.covered * 100).toFixed(1)}%` : "fewer than 90%"} of people. Set at {(est.drift.level * 100).toFixed(1)}% instead of 90%, the level that did cover 9 in 10 then, this cushion would be <span className="fig">{usd(est.drift.p90)}</span>.</p>}
                 {est.oopMax && (
                   <p className="mt-2 text-[15px] text-muted">Your plan&apos;s out-of-pocket maximum of {usd(est.oopMax.amount)} limits what you pay for covered, in-network care. {pct(est.oopMax.pAbove)} of people like you spent more than that amount in the survey, which can happen with out-of-network or uncovered care, or more than one plan year. Premiums are extra.</p>
                 )}

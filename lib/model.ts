@@ -177,3 +177,26 @@ export function whatMoves(p: Profile, m: Model = MODEL, limit = 5) {
   out.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
   return { p90: base.cushions.p90, rows: out.slice(0, limit) };
 }
+
+/**
+ * The stated level that actually covered a target share of people in the out-of-time test year (2023, model trained on
+ * 2021-2022), by linear interpolation of the test-year calibration curve. Stated 90% covered 88.6%, so covering 9 in 10
+ * took about the 91.3th percentile. Applying it to the deployed model assumes next year drifts about as much as 2023 did.
+ */
+export function driftAdjustedLevel(calibration: { level: number; observed: number }[], target = 0.9): number {
+  const c = [...calibration].sort((a, b) => a.level - b.level);
+  for (let i = 1; i < c.length; i++) {
+    if (c[i].observed >= target && c[i - 1].observed < target) {
+      const f = (target - c[i - 1].observed) / (c[i].observed - c[i - 1].observed);
+      return c[i - 1].level + f * (c[i].level - c[i - 1].level);
+    }
+  }
+  return target;
+}
+
+/** The 9-in-10 cushion set at the drift-adjusted level, for one profile. */
+export function driftAdjustedP90(p: Profile, level: number, m: Model = MODEL): number {
+  const { leafIndex } = route(p, m);
+  const leaf = m.nodes[leafIndex] as Extract<Node, { leaf: true }>;
+  return Math.round(quantile(leaf.q, m.levels, level));
+}
