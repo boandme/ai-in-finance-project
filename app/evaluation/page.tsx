@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pct1 } from "@/lib/format";
 import ev from "@/model/evaluation.json";
 import { Calibration } from "@/components/Calibration";
 
@@ -20,12 +21,12 @@ export default function Evaluation() {
         <p className="mt-1 text-[15px] text-muted">Pinball loss measures how far a predicted percentile is from what people actually spent, penalising misses on the wrong side more (lower is better). Coverage is the share of people who spent at or below the predicted amount; it should match the level. All numbers use the MEPS survey weights.</p>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Test results table"><table className="mt-4 w-full min-w-[720px] text-left text-[15px] tabular">
           <caption className="sr-only">Pinball loss, coverage and average cushion by model and level</caption>
-          <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">Model</th>{LV.map((t) => <th key={t} className="pr-3 font-semibold">{Number(t) * 100}th percentile<br /><span className="font-normal">loss · coverage · avg cushion</span></th>)}</tr></thead>
+          <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">Model</th>{LV.map((t) => <th key={t} className="pr-3 font-semibold">{Number(t) * 100}th percentile</th>)}</tr></thead>
           <tbody>
             {NAMES.map((n) => (
               <tr key={n} className={`border-b border-rule ${n === TREE ? "bg-ledger-soft font-semibold" : ""}`}>
-                <td className="py-2 pr-3">{n}</td>
-                {LV.map((t) => <td key={t} className="pr-3">{m[n][t].pinball.toFixed(0)} · {(m[n][t].coverage * 100).toFixed(1)}% · {usd(m[n][t].meanCushion)}</td>)}
+                <td className="py-2 pr-3 align-top">{n}</td>
+                {LV.map((t) => <td key={t} className="py-2 pr-3 align-top whitespace-nowrap"><span className="block">loss {m[n][t].pinball.toFixed(0)}</span><span className="block">{(m[n][t].coverage * 100).toFixed(1)}% covered</span><span className="block font-normal text-muted">avg {usd(m[n][t].meanCushion)}</span></td>)}
               </tr>
             ))}
           </tbody>
@@ -33,8 +34,8 @@ export default function Evaluation() {
         <dl className="mt-6">
           {Object.entries(ev.bootstrapP90).map(([k, b]) => (
             <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-rule py-3">
-              <dt className="fig text-xl font-semibold text-ledger">{b.meanPct > 0 ? "+" : "−"}{Math.abs(b.meanPct).toFixed(1)}%</dt>
-              <dd className="text-[15px]">90th-percentile loss of the Cushion model vs <strong>{k.split(" (")[0]}</strong> (95% interval {b.lo.toFixed(1)}% to {b.hi.toFixed(1)}%, paired bootstrap, 500 resamples)</dd>
+              <dt className="fig text-xl font-semibold text-ledger">{b.meanPct > 0 ? "+" : "−"}{pct1(b.meanPct)}%</dt>
+              <dd className="text-[15px]">90th-percentile loss of the Cushion model vs <strong>{k.split(" (")[0]}</strong> (95% interval {b.lo.toFixed(1).replace("-", "−")}% to {b.hi.toFixed(1).replace("-", "−")}%, paired bootstrap, 500 resamples)</dd>
             </div>
           ))}
         </dl>

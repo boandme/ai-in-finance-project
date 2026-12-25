@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ev from "@/model/evaluation.json";
 import { estimate, savingsGap, MODEL, type Profile } from "@/lib/model";
+import { pct1 } from "@/lib/format";
 
 const usd = (x: number) => `$${Math.round(x).toLocaleString("en-US")}`;
 
@@ -108,7 +109,7 @@ export default function Home() {
               <tr className="border-b border-rule align-top"><th scope="row" className="w-28 py-3 pr-4 font-semibold">You give</th><td className="py-3">Age, sex, region, income band, coverage, how you rate your health, and which of nine common conditions a doctor has named. No names, no account, no bank details.</td></tr>
               <tr className="border-b border-rule align-top"><th scope="row" className="py-3 pr-4 font-semibold">The model</th><td className="py-3">A decision tree places you in one of {MODEL.nLeaves} groups of similar people and reads that group&apos;s full spread of yearly costs. It says which answers decided the group.</td></tr>
               <tr className="border-b border-rule align-top"><th scope="row" className="py-3 pr-4 font-semibold">You get</th><td className="py-3">A savings target, the gap from what you have and a monthly pace, the chance your savings fall short, a household total, and a printout to share with whoever handles the money.</td></tr>
-              <tr className="border-b border-rule align-top"><th scope="row" className="py-3 pr-4 font-semibold">Tested on</th><td className="py-3">All {ev.test.nTest.toLocaleString()} people in 2023, a year the model never saw: {Math.abs(ev.bootstrapP90["Age band x coverage table"].meanPct).toFixed(1)}% lower 90th-percentile error than an age-and-coverage lookup table. <Link className="text-ledger underline hover:decoration-2" href="/evaluation">See the test</Link>.</td></tr>
+              <tr className="border-b border-rule align-top"><th scope="row" className="py-3 pr-4 font-semibold">Tested on</th><td className="py-3">All {ev.test.nTest.toLocaleString()} people in 2023, a year the model never saw: {pct1(ev.bootstrapP90["Age band x coverage table"].meanPct)}% lower 90th-percentile error than an age-and-coverage lookup table. <Link className="text-ledger underline hover:decoration-2" href="/evaluation">See the test</Link>.</td></tr>
             </tbody>
           </table>
         </div>
