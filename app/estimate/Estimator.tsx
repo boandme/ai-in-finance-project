@@ -38,6 +38,10 @@ export default function Estimator() {
   const [months, setMonths] = useState(12);
   const [shown, setShown] = useState<null | "mine">(null); // null until the person runs their own answers
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => ({ ...x, [k]: v }));
+  // The age box keeps its own text, so clearing it to retype doesn't show "0" (and then "045") or estimate for a newborn.
+  const [ageText, setAgeText] = useState(String(p.age));
+  useEffect(() => { setAgeText((t) => (t.trim() !== "" && Number(t) === p.age ? t : String(p.age))); }, [p.age]);
+  const ageMissing = ageText.trim() === "";
 
   const [linkNote, setLinkNote] = useState("");
   const [shownFor, setShownFor] = useState<{ p: Profile; sv: string; mx: string } | null>(null); // the answers behind the result on screen
@@ -104,9 +108,10 @@ export default function Estimator() {
         }} aria-label="Your answers">
           <h2 className="text-lg font-bold">Your answers</h2>
           <div className="grid grid-cols-2 gap-3">
-            <label className="font-semibold">Age<input className="field" type="number" min={0} max={85} value={p.age} aria-describedby={p.age > 85 || p.age < 0 ? "age-note" : undefined} onChange={(e) => set("age", Number(e.target.value))} />
-              {p.age > 85 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 85: the survey records every age above 85 as 85.</span>}
-              {p.age < 0 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 0.</span>}</label>
+            <label className="font-semibold">Age<input className="field" type="number" min={0} max={85} value={ageText} aria-describedby={ageMissing || p.age > 85 || p.age < 0 ? "age-note" : undefined} onChange={(e) => { const t = e.target.value; setAgeText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) set("age", Number(t)); }} />
+              {ageMissing && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Enter an age.</span>}
+              {!ageMissing && p.age > 85 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 85: the survey records every age above 85 as 85.</span>}
+              {!ageMissing && p.age < 0 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 0.</span>}</label>
             <label className="font-semibold">Sex<select className="field" value={p.female ? "f" : "m"} onChange={(e) => set("female", e.target.value === "f")}><option value="f">Female</option><option value="m">Male</option></select></label>
           </div>
           <label className="block font-semibold">Health coverage
@@ -141,7 +146,7 @@ export default function Estimator() {
             <label className="font-semibold">Plan yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="oop-hint" value={oopMax} onChange={(e) => setOopMax(dollars(e.target.value))} /></label>
             <p id="oop-hint" className="col-span-2 text-[14px] text-muted">The plan yearly max is your plan&apos;s out-of-pocket maximum. Leave it empty if you don&apos;t know it.</p>
           </div>
-          <button type="submit" className="btn btn-primary w-full">Show my estimate</button>
+          <button type="submit" className="btn btn-primary w-full" disabled={ageMissing}>Show my estimate</button>
           {err && <p className="bg-short-soft px-3 py-2 text-short" role="alert">{err}</p>}
         </form>
 
