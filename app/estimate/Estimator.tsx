@@ -1,5 +1,6 @@
 "use client";
 import { savingsGap, savingsTarget } from "@/lib/model";
+import { dollars } from "@/lib/format";
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { answersToQuery, queryToAnswers } from "@/lib/link";
@@ -136,8 +137,8 @@ export default function Estimator() {
             </div>
           </fieldset>
           <div className="grid grid-cols-2 gap-3 border-t border-rule pt-4">
-            <label className="font-semibold">Saved now ($)<input className="field fig" inputMode="numeric" value={savings} onChange={(e) => setSavings(e.target.value.replace(/[^0-9]/g, ""))} /></label>
-            <label className="font-semibold">Plan yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="oop-hint" value={oopMax} onChange={(e) => setOopMax(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+            <label className="font-semibold">Saved now ($)<input className="field fig" inputMode="numeric" value={savings} onChange={(e) => setSavings(dollars(e.target.value))} /></label>
+            <label className="font-semibold">Plan yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="oop-hint" value={oopMax} onChange={(e) => setOopMax(dollars(e.target.value))} /></label>
             <p id="oop-hint" className="col-span-2 text-[14px] text-muted">The plan yearly max is your plan&apos;s out-of-pocket maximum. Leave it empty if you don&apos;t know it.</p>
           </div>
           <button type="submit" className="btn btn-primary w-full">Show my estimate</button>
@@ -266,7 +267,7 @@ export default function Estimator() {
                       <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span>{m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span></div>)}</div>
                       {house && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
                       {house && members.length > 1 && (
-                        <label className="mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(e.target.value.replace(/[^0-9]/g, ""))} />
+                        <label className="mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(dollars(e.target.value))} />
                           <span id="fam-hint" className="mt-1 block text-[14px] font-normal text-muted">The family out-of-pocket maximum on your plan, if you know it.</span></label>
                       )}
                       {house && members.length > 1 && (() => {
