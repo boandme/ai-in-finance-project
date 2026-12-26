@@ -7,7 +7,7 @@ const LINKS: [string, string, string][] = [["/estimate", "Estimate", "Estimate"]
 export function Nav() {
   const path = usePathname();
   return (
-    <ul className="flex items-center text-[15px] sm:text-base">
+    <ul className="flex flex-wrap items-center text-[15px] sm:text-base">
       {LINKS.map(([h, l, s]) => (
         <li key={h}>
           <Link className="navlink block whitespace-nowrap" href={h} aria-current={path === h || path === `${h}/` ? "page" : undefined}>

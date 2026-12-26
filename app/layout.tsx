@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col">
         <a href="#main" className="sr-only z-50 bg-sheet px-3 py-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2">Skip to content</a>
         <header className="border-b-2 border-ink bg-sheet">
-          <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+          <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-2">
             <Link href="/" className="flex shrink-0 items-center gap-2 py-2 text-xl font-bold" aria-label="Cushion home"><Logo /><span>Cushion</span></Link>
             <Nav />
           </nav>
