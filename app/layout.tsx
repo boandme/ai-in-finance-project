@@ -8,9 +8,15 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 
+const TITLE = "Cushion: how much to set aside for medical bills";
+const DESCRIPTION = "A machine-learning model trained on the Medical Expenditure Panel Survey estimates the range of yearly out-of-pocket health costs for people like you, and how big a savings cushion covers them.";
+// absolute links for link previews (chat apps and email show the title, the description and a picture of the landing page)
 export const metadata: Metadata = {
-  title: "Cushion: how much to set aside for medical bills",
-  description: "A machine-learning model trained on the Medical Expenditure Panel Survey estimates the range of yearly out-of-pocket health costs for people like you, and how big a savings cushion covers them.",
+  metadataBase: new URL("https://boandme.github.io/cushion/"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "./", images: [{ url: "og.png", width: 1200, height: 630, alt: "The Cushion home page" }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["og.png"] },
 };
 export const viewport: Viewport = { themeColor: "#18241f", width: "device-width", initialScale: 1 };
 
